@@ -2,45 +2,123 @@
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
--- Configure Atom One Dark Colorscheme (Matches Kitty & Starship Atom One Dark theme!)
-require("onedark").setup({
-  style = "dark", -- Authentic Atom One Dark style
-  transparent = true, -- Transparent glassmorphism matching Kitty background
-  term_colors = true,
-  ending_tildes = false,
-  cmp_itemkind_reverse = false,
-  code_style = {
-    comments = "italic",
-    keywords = "italic",
-    functions = "italic",
-    conditionals = "italic",
-    strings = "none",
-    variables = "none",
-  },
-  lualine = {
-    transparent = true,
-  },
-})
-require("onedark").load()
+-- Authentic Gruvbox Dark palette
+local gruvbox = {
+  bg0_hard = "#1d2021",
+  bg0      = "#282828",
+  bg0_soft = "#32302f",
+  bg1      = "#3c3836",
+  bg2      = "#504945",
+  bg3      = "#665c54",
+  bg4      = "#7c6f64",
+  gray     = "#928374",
+  fg4      = "#a89984",
+  fg3      = "#bdae93",
+  fg2      = "#d5c4a1",
+  fg1      = "#ebdbb2",
+  fg0      = "#fbf1c7",
+  red      = "#fb4934",
+  green    = "#b8bb26",
+  yellow   = "#fabd2f",
+  blue     = "#83a598",
+  purple   = "#d3869b",
+  aqua     = "#8ec07c",
+  orange   = "#fe8019",
+}
 
--- Configure Smooth Animated Cursor (smear-cursor.nvim)
--- This completely solves Kitty cursor trail limitations in Neovim!
-require("smear_cursor").setup({
-  stiffness = 0.8,              -- 0.1 (loose) to 1.0 (stiff)
-  trailing_stiffness = 0.5,
-  distance_stop_animating = 0.5,
-  hide_target_hack = false,
-})
+-- Configure Gruvbox Dark Colorscheme
+vim.o.background = "dark"
+require("gruvbox").setup({
+  terminal_colors = true,
+  undercurl = true,
+  underline = true,
+  bold = true,
+  italic = {
+    strings = false,
+    emphasis = true,
+    comments = true,
+    operators = false,
+    folds = true,
+  },
+  strikethrough = true,
+  invert_selection = false,
+  invert_signs = false,
+  invert_tabline = false,
+  inverse = true,
+  contrast = "", -- "", "hard", or "soft"
+  palette_overrides = {},
+  overrides = {
+    -- Preserve Gruvbox colors while keeping Maple Mono cursive italics
+    Keyword = { fg = gruvbox.red, italic = true },
+    Conditional = { fg = gruvbox.red, italic = true },
+    Repeat = { fg = gruvbox.red, italic = true },
+    Function = { fg = gruvbox.green, bold = true, italic = true },
+    ["@keyword"] = { fg = gruvbox.red, italic = true },
+    ["@keyword.conditional"] = { fg = gruvbox.red, italic = true },
+    ["@keyword.repeat"] = { fg = gruvbox.red, italic = true },
+    ["@keyword.return"] = { fg = gruvbox.red, italic = true },
+    ["@function"] = { fg = gruvbox.green, bold = true, italic = true },
+    ["@function.method"] = { fg = gruvbox.green, bold = true, italic = true },
 
--- Configure Smooth Scrolling (neoscroll.nvim)
-require("neoscroll").setup({
-  mappings = { "<C-u>", "<C-d>", "<C-b>", "<C-f>", "<C-y>", "<C-e>", "zt", "zz", "zb" },
-  hide_cursor = true,          -- Hide cursor while scrolling
-  stop_eof = true,             -- Stop at <EOF> when scrolling downwards
-  respect_scrolloff = false,   -- Stop scrolling when the cursor reaches the scrolloff margin
-  cursor_scrolls_alone = true, -- The cursor will keep on scrolling even if the window cannot scroll further
-  easing_function = "quadratic", -- "linear", "quadratic", "cubic", "quartic", "quintic", "circular", "sine"
+    -- Transparent UI & floating window borders
+    SignColumn = { bg = "NONE" },
+    FoldColumn = { bg = "NONE" },
+    NormalFloat = { fg = gruvbox.fg1, bg = "NONE" },
+    FloatBorder = { fg = gruvbox.bg4, bg = "NONE" },
+
+    -- Completion popup menu readability over transparent terminal background
+    Pmenu = { fg = gruvbox.fg1, bg = gruvbox.bg0 },
+    PmenuSel = { fg = gruvbox.fg0, bg = gruvbox.bg2, bold = true },
+    PmenuSbar = { bg = gruvbox.bg1 },
+    PmenuThumb = { bg = gruvbox.bg3 },
+
+    -- Telescope Gruvbox highlights
+    TelescopeNormal = { bg = "NONE" },
+    TelescopeBorder = { fg = gruvbox.bg3, bg = "NONE" },
+    TelescopePromptNormal = { bg = "NONE" },
+    TelescopePromptBorder = { fg = gruvbox.orange, bg = "NONE" },
+    TelescopePromptTitle = { fg = gruvbox.bg0_hard, bg = gruvbox.orange, bold = true },
+    TelescopeResultsTitle = { fg = gruvbox.bg0_hard, bg = gruvbox.yellow, bold = true },
+    TelescopePreviewTitle = { fg = gruvbox.bg0_hard, bg = gruvbox.green, bold = true },
+    TelescopePromptPrefix = { fg = gruvbox.orange, bold = true },
+    TelescopeSelection = { bg = gruvbox.bg1, fg = gruvbox.fg0, bold = true },
+    TelescopeSelectionCaret = { fg = gruvbox.orange, bold = true },
+    TelescopeMatching = { fg = gruvbox.yellow, bold = true },
+
+    -- LSP document references
+    LspReferenceText = { bg = gruvbox.bg1 },
+    LspReferenceRead = { bg = gruvbox.bg1 },
+    LspReferenceWrite = { bg = gruvbox.bg2, bold = true },
+
+    -- Blink completion & documentation menus
+    BlinkCmpMenu = { fg = gruvbox.fg1, bg = gruvbox.bg0 },
+    BlinkCmpMenuBorder = { fg = gruvbox.bg4, bg = "NONE" },
+    BlinkCmpMenuSelection = { fg = gruvbox.fg0, bg = gruvbox.bg2, bold = true },
+    BlinkCmpLabelMatch = { fg = gruvbox.yellow, bold = true },
+    BlinkCmpKind = { fg = gruvbox.blue },
+    BlinkCmpDoc = { fg = gruvbox.fg1, bg = gruvbox.bg0_hard },
+    BlinkCmpDocBorder = { fg = gruvbox.bg4, bg = "NONE" },
+    BlinkCmpSignatureHelp = { fg = gruvbox.fg1, bg = gruvbox.bg0_hard },
+    BlinkCmpSignatureHelpBorder = { fg = gruvbox.bg4, bg = "NONE" },
+
+    -- Sidebar file explorer (nvim-tree.lua)
+    NvimTreeNormal = { fg = gruvbox.fg1, bg = "NONE" },
+    NvimTreeNormalNC = { fg = gruvbox.fg1, bg = "NONE" },
+    NvimTreeEndOfBuffer = { fg = gruvbox.bg0, bg = "NONE" },
+    NvimTreeWinSeparator = { fg = gruvbox.bg2, bg = "NONE" },
+    NvimTreeRootFolder = { fg = gruvbox.orange, bold = true },
+    NvimTreeFolderName = { fg = gruvbox.blue },
+    NvimTreeOpenedFolderName = { fg = gruvbox.blue, bold = true },
+    NvimTreeFolderIcon = { fg = gruvbox.yellow },
+    NvimTreeIndentMarker = { fg = gruvbox.bg2 },
+    NvimTreeGitDirty = { fg = gruvbox.yellow },
+    NvimTreeGitNew = { fg = gruvbox.green },
+    NvimTreeGitDeleted = { fg = gruvbox.red },
+  },
+  dim_inactive = false,
+  transparent_mode = true,
 })
+vim.cmd.colorscheme("gruvbox")
 
 -- Configure Beautiful UI Prompts (dressing.nvim)
 require("dressing").setup({
@@ -58,75 +136,71 @@ require("dressing").setup({
 })
 
 -- Configure Indent Guides (indent-blankline.nvim)
+local ibl_hooks = require("ibl.hooks")
+ibl_hooks.register(ibl_hooks.type.HIGHLIGHT_SETUP, function()
+  vim.api.nvim_set_hl(0, "IblIndent", { fg = gruvbox.bg1 })
+  vim.api.nvim_set_hl(0, "IblScope", { fg = gruvbox.gray })
+end)
 require("ibl").setup({
   indent = { char = "│" },
   scope = { enabled = true, show_start = false, show_end = false },
 })
 
 -- Configure LSP Progress Spinner (fidget.nvim)
-require("fidget").setup({})
+require("fidget").setup({
+  notification = {
+    window = {
+      winblend = 0,
+    },
+  },
+})
 
--- Configure Statusline (Matches Kitty & Starship "Atom One Dark" Theme!)
-local one_dark = {
-  bg       = "#21252b",
-  fg       = "#abb2bf",
-  red      = "#e06c75",
-  green    = "#98c379",
-  yellow   = "#e5c07b",
-  blue     = "#61afef",
-  purple   = "#c678dd",
-  cyan     = "#56b6c2",
-  orange   = "#d19a66",
-  dark_bg  = "#1e2227",
-  gray     = "#3e4451",
-  subtext  = "#5c6370",
-}
-
-local atom_one_dark_theme = {
+-- Configure Statusline (Gruvbox Dark Theme)
+local gruvbox_lualine_theme = {
   normal = {
-    a = { bg = one_dark.blue, fg = one_dark.dark_bg, gui = "bold" },
-    b = { bg = one_dark.gray, fg = one_dark.fg },
-    c = { bg = one_dark.bg, fg = one_dark.subtext },
+    a = { bg = gruvbox.orange, fg = gruvbox.bg0_hard, gui = "bold" },
+    b = { bg = gruvbox.bg2, fg = gruvbox.fg1 },
+    c = { bg = gruvbox.bg0, fg = gruvbox.fg4 },
   },
   insert = {
-    a = { bg = one_dark.green, fg = one_dark.dark_bg, gui = "bold" },
+    a = { bg = gruvbox.green, fg = gruvbox.bg0_hard, gui = "bold" },
   },
   visual = {
-    a = { bg = one_dark.purple, fg = one_dark.dark_bg, gui = "bold" },
+    a = { bg = gruvbox.purple, fg = gruvbox.bg0_hard, gui = "bold" },
   },
   replace = {
-    a = { bg = one_dark.red, fg = one_dark.dark_bg, gui = "bold" },
+    a = { bg = gruvbox.red, fg = gruvbox.bg0_hard, gui = "bold" },
   },
   command = {
-    a = { bg = one_dark.yellow, fg = one_dark.dark_bg, gui = "bold" },
+    a = { bg = gruvbox.yellow, fg = gruvbox.bg0_hard, gui = "bold" },
   },
   inactive = {
-    a = { bg = one_dark.dark_bg, fg = one_dark.subtext },
-    b = { bg = one_dark.dark_bg, fg = one_dark.subtext },
-    c = { bg = one_dark.dark_bg, fg = one_dark.subtext },
+    a = { bg = gruvbox.bg0_hard, fg = gruvbox.gray },
+    b = { bg = gruvbox.bg0_hard, fg = gruvbox.gray },
+    c = { bg = gruvbox.bg0_hard, fg = gruvbox.gray },
   },
 }
 
 require("lualine").setup({
   options = {
-    theme = atom_one_dark_theme,
+    theme = gruvbox_lualine_theme,
     globalstatus = true,
     component_separators = { left = "│", right = "│" },
     section_separators = { left = "", right = "" },
     disabled_filetypes = {
-      statusline = { "dashboard", "alpha", "starter" },
+      statusline = {},
     },
   },
   sections = {
     lualine_a = { { "mode", icon = "" } },
     lualine_b = {
-      { "branch", icon = "", color = { fg = one_dark.purple, gui = "bold" } },
+      { "branch", icon = "", color = { fg = gruvbox.purple, gui = "bold" } },
       {
         "diff",
         diff_color = {
-          added = { fg = one_dark.green },
-          modified = { fg = one_dark.yellow },
-          removed = { fg = one_dark.red },
+          added = { fg = gruvbox.green },
+          modified = { fg = gruvbox.yellow },
+          removed = { fg = gruvbox.red },
         },
       },
       {
@@ -134,14 +208,14 @@ require("lualine").setup({
         sources = { "nvim_diagnostic" },
         symbols = { error = " ", warn = " ", info = " ", hint = "󰌵 " },
         diagnostics_color = {
-          error = { fg = one_dark.red },
-          warn = { fg = one_dark.yellow },
-          info = { fg = one_dark.blue },
-          hint = { fg = one_dark.cyan },
+          error = { fg = gruvbox.red },
+          warn = { fg = gruvbox.yellow },
+          info = { fg = gruvbox.blue },
+          hint = { fg = gruvbox.aqua },
         },
       },
     },
-    lualine_c = { { "filename", path = 1, color = { fg = one_dark.fg, gui = "bold" } } },
+    lualine_c = { { "filename", path = 1, color = { fg = gruvbox.fg1, gui = "bold" } } },
     lualine_x = {
       {
         function()
@@ -151,26 +225,14 @@ require("lualine").setup({
           for _, c in ipairs(clients) do table.insert(names, c.name) end
           return " " .. table.concat(names, ", ")
         end,
-        color = { fg = one_dark.cyan, gui = "bold" },
+        color = { fg = gruvbox.aqua, gui = "bold" },
       },
-      { "filetype", color = { fg = one_dark.orange } },
+      { "filetype", color = { fg = gruvbox.orange } },
     },
-    lualine_y = { { "progress", color = { fg = one_dark.yellow } } },
-    lualine_z = { { "location", icon = "", color = { bg = one_dark.blue, fg = one_dark.dark_bg, gui = "bold" } } },
+    lualine_y = { { "progress", color = { fg = gruvbox.yellow } } },
+    lualine_z = { { "location", icon = "", color = { bg = gruvbox.orange, fg = gruvbox.bg0_hard, gui = "bold" } } },
   },
 })
-
--- Configure Atom One Dark Telescope Highlight Groups
-vim.api.nvim_set_hl(0, "TelescopeBorder", { fg = one_dark.gray, bg = "NONE" })
-vim.api.nvim_set_hl(0, "TelescopePromptBorder", { fg = one_dark.blue, bg = "NONE" })
-vim.api.nvim_set_hl(0, "TelescopePromptTitle", { fg = one_dark.dark_bg, bg = one_dark.blue, bold = true })
-vim.api.nvim_set_hl(0, "TelescopeResultsTitle", { fg = one_dark.dark_bg, bg = one_dark.purple, bold = true })
-vim.api.nvim_set_hl(0, "TelescopePreviewTitle", { fg = one_dark.dark_bg, bg = one_dark.green, bold = true })
-vim.api.nvim_set_hl(0, "TelescopePromptPrefix", { fg = one_dark.cyan, bold = true })
-vim.api.nvim_set_hl(0, "TelescopeSelection", { bg = one_dark.gray, fg = one_dark.white, bold = true })
-vim.api.nvim_set_hl(0, "TelescopeSelectionCaret", { fg = one_dark.blue, bold = true })
-
-
 
 -- Configure Git Gutter Indicators (gitsigns.nvim)
 require("gitsigns").setup({
@@ -225,13 +287,74 @@ require("gitsigns").setup({
 })
 
 -- Configure Tabline/Bufferline (bufferline.nvim)
+local bufferline_highlights = {
+  fill = { bg = "NONE" },
+  background = { fg = gruvbox.gray, bg = "NONE" },
+  buffer_visible = { fg = gruvbox.fg4, bg = "NONE" },
+  buffer_selected = { fg = gruvbox.fg0, bg = "NONE", bold = true, italic = false },
+  tab = { fg = gruvbox.gray, bg = "NONE" },
+  tab_selected = { fg = gruvbox.fg0, bg = "NONE", bold = true },
+  tab_separator = { fg = gruvbox.bg2, bg = "NONE" },
+  tab_separator_selected = { fg = gruvbox.orange, bg = "NONE" },
+  tab_close = { fg = gruvbox.gray, bg = "NONE" },
+  close_button = { fg = gruvbox.gray, bg = "NONE" },
+  close_button_visible = { fg = gruvbox.fg4, bg = "NONE" },
+  close_button_selected = { fg = gruvbox.red, bg = "NONE" },
+  indicator_visible = { fg = gruvbox.bg3, bg = "NONE" },
+  indicator_selected = { fg = gruvbox.orange, bg = "NONE" },
+  separator = { fg = gruvbox.bg2, bg = "NONE" },
+  separator_visible = { fg = gruvbox.bg2, bg = "NONE" },
+  separator_selected = { fg = gruvbox.bg2, bg = "NONE" },
+  modified = { fg = gruvbox.yellow, bg = "NONE" },
+  modified_visible = { fg = gruvbox.yellow, bg = "NONE" },
+  modified_selected = { fg = gruvbox.orange, bg = "NONE" },
+  duplicate = { fg = gruvbox.gray, bg = "NONE", italic = true },
+  duplicate_visible = { fg = gruvbox.fg4, bg = "NONE", italic = true },
+  duplicate_selected = { fg = gruvbox.fg2, bg = "NONE", italic = true },
+  numbers = { fg = gruvbox.gray, bg = "NONE" },
+  numbers_visible = { fg = gruvbox.fg4, bg = "NONE" },
+  numbers_selected = { fg = gruvbox.orange, bg = "NONE", bold = true },
+  diagnostic = { fg = gruvbox.gray, bg = "NONE" },
+  diagnostic_visible = { fg = gruvbox.fg4, bg = "NONE" },
+  diagnostic_selected = { fg = gruvbox.fg0, bg = "NONE", bold = true },
+  pick = { fg = gruvbox.red, bg = "NONE", bold = true },
+  pick_visible = { fg = gruvbox.red, bg = "NONE", bold = true },
+  pick_selected = { fg = gruvbox.red, bg = "NONE", bold = true },
+  offset_separator = { fg = gruvbox.bg2, bg = "NONE" },
+}
+
+local bufferline_diagnostic_colors = {
+  hint = gruvbox.aqua,
+  info = gruvbox.blue,
+  warning = gruvbox.yellow,
+  error = gruvbox.red,
+}
+for level, color in pairs(bufferline_diagnostic_colors) do
+  for _, prefix in ipairs({ level, level .. "_diagnostic" }) do
+    bufferline_highlights[prefix] = { fg = color, bg = "NONE" }
+    bufferline_highlights[prefix .. "_visible"] = { fg = color, bg = "NONE" }
+    bufferline_highlights[prefix .. "_selected"] = { fg = color, bg = "NONE", bold = true, italic = false }
+  end
+end
+
 require("bufferline").setup({
   options = {
     diagnostics = "nvim_lsp",
     always_show_bufferline = true,
     show_buffer_close_icons = true,
     show_close_icon = true,
+    themable = true,
+    offsets = {
+      {
+        filetype = "NvimTree",
+        text = "Explorer",
+        highlight = "NvimTreeRootFolder",
+        text_align = "left",
+        separator = true,
+      },
+    },
   },
+  highlights = bufferline_highlights,
 })
 
 -- Buffer Navigation Keymaps

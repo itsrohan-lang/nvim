@@ -1,1 +1,0 @@
--- Deprecated. No longer using lazy.nvim.

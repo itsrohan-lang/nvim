@@ -1,51 +1,66 @@
-local cmp = require("cmp")
-local luasnip = require("luasnip")
+-- Configure Blazing-Fast Autocompletion (blink.cmp)
+local ok_blink, blink = pcall(require, "blink.cmp")
+if ok_blink then
+  local has_lazydev = pcall(require, "lazydev.integrations.blink")
+  local sources = {
+    default = has_lazydev and { "lazydev", "lsp", "path", "snippets", "buffer" }
+      or { "lsp", "path", "snippets", "buffer" },
+  }
+  if has_lazydev then
+    sources.providers = {
+      lazydev = {
+        name = "LazyDev",
+        module = "lazydev.integrations.blink",
+        score_offset = 100,
+      },
+    }
+  end
 
--- Configure nvim-cmp Autocomplete Engine
-cmp.setup({
-  experimental = {
-    ghost_text = true, -- Shows grey inline "ghost text" for the top suggestion
-  },
-  snippet = {
-    expand = function(args)
-      luasnip.lsp_expand(args.body)
-    end,
-  },
-  mapping = cmp.mapping.preset.insert({
-    ["<C-b>"] = cmp.mapping.scroll_docs(-4),
-    ["<C-f>"] = cmp.mapping.scroll_docs(4),
-    ["<C-Space>"] = cmp.mapping.complete(),
-    ["<C-e>"] = cmp.mapping.abort(),
-    ["<CR>"] = cmp.mapping.confirm({ select = true }),
-    ["<Tab>"] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_next_item()
-      elseif luasnip.expand_or_jumpable() then
-        luasnip.expand_or_jump()
-      else
-        fallback()
-      end
-    end, { "i", "s" }),
-    ["<S-Tab>"] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_prev_item()
-      elseif luasnip.jumpable(-1) then
-        luasnip.jump(-1)
-      else
-        fallback()
-      end
-    end, { "i", "s" }),
-  }),
-  sources = cmp.config.sources({
-    { name = "nvim_lsp" },
-    { name = "luasnip" },
-    { name = "path" },
-  }, {
-    { name = "buffer" },
-  }),
-})
-
-
+  blink.setup({
+    keymap = {
+      preset = "enter",
+      ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+      ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+    },
+    appearance = {
+      use_nvim_cmp_as_default = true,
+      nerd_font_variant = "mono",
+    },
+    fuzzy = {
+      implementation = "prefer_rust",
+    },
+    signature = {
+      enabled = true,
+      window = {
+        border = "rounded",
+      },
+    },
+    cmdline = {
+      enabled = true,
+      keymap = { preset = "cmdline" },
+      completion = {
+        menu = { auto_show = true },
+      },
+    },
+    completion = {
+      ghost_text = { enabled = true },
+      menu = {
+        border = "rounded",
+        draw = {
+          columns = { { "kind_icon" }, { "label", "label_description", gap = 1 } },
+        },
+      },
+      documentation = {
+        auto_show = true,
+        auto_show_delay_ms = 200,
+        window = {
+          border = "rounded",
+        },
+      },
+    },
+    sources = sources,
+  })
+end
 
 -- Configure Auto-Formatting (conform.nvim)
 require("conform").setup({
@@ -88,3 +103,45 @@ end, { range = true })
 vim.keymap.set({ "n", "v" }, "<leader>cf", function()
   require("conform").format({ async = true, lsp_fallback = true })
 end, { desc = "Format Code" })
+
+-- Configure Asynchronous Linting (nvim-lint)
+local ok_lint, lint = pcall(require, "lint")
+if ok_lint then
+  lint.linters_by_ft = {
+    python = { "ruff" },
+    javascript = { "eslint_d" },
+    typescript = { "eslint_d" },
+    javascriptreact = { "eslint_d" },
+    typescriptreact = { "eslint_d" },
+    sh = { "shellcheck" },
+    bash = { "shellcheck" },
+    lua = { "luacheck" },
+    go = { "golangcilint" },
+    markdown = { "markdownlint" },
+  }
+
+  local function run_available_linters()
+    local names = lint.linters_by_ft[vim.bo.filetype] or {}
+    local available = {}
+    for _, name in ipairs(names) do
+      local linter = lint.linters[name]
+      if type(linter) == "function" then
+        linter = linter()
+      end
+      local cmd = linter and (type(linter.cmd) == "function" and linter.cmd() or linter.cmd) or name
+      if cmd and vim.fn.executable(cmd) == 1 then
+        table.insert(available, name)
+      end
+    end
+    if #available > 0 then
+      lint.try_lint(available)
+    end
+  end
+
+  vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+    group = vim.api.nvim_create_augroup("NvimLint", { clear = true }),
+    callback = run_available_linters,
+  })
+
+  vim.keymap.set("n", "<leader>cL", run_available_linters, { desc = "Run Linter" })
+end
