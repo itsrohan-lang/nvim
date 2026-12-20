@@ -89,6 +89,8 @@ local capabilities = ok_blink and blink.get_lsp_capabilities() or vim.lsp.protoc
 
 local servers = {
   "lua_ls",
+  "nil_ls",
+  "nixd",
   "ts_ls",
   "html",
   "cssls",
@@ -100,11 +102,15 @@ local servers = {
   "rust_analyzer",
   "zls",
   "intelephense",
+  "sqlls",
+  "sqls",
 }
 
 -- Mapping of server names to their CLI command names
 local server_executables = {
   lua_ls = "lua-language-server",
+  nil_ls = "nil",
+  nixd = "nixd",
   ts_ls = "typescript-language-server",
   html = "vscode-html-language-server",
   cssls = "vscode-css-language-server",
@@ -116,6 +122,8 @@ local server_executables = {
   rust_analyzer = "rust-analyzer",
   zls = "zls",
   intelephense = "intelephense",
+  sqlls = "sql-language-server",
+  sqls = "sqls",
 }
 
 local server_settings = {
@@ -123,6 +131,21 @@ local server_settings = {
     Lua = {
       runtime = { version = "LuaJIT" },
       telemetry = { enable = false },
+    },
+  },
+  nixd = {
+    nixd = {
+      formatting = {
+        command = { "alejandra" },
+      },
+      nixpkgs = {
+        expr = "import <nixpkgs> { }",
+      },
+    },
+  },
+  rust_analyzer = {
+    ["rust-analyzer"] = {
+      cargo = { allFeatures = true },
     },
   },
 }

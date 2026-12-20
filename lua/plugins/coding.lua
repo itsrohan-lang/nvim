@@ -27,7 +27,7 @@ if ok_blink then
       nerd_font_variant = "mono",
     },
     fuzzy = {
-      implementation = "prefer_rust",
+      implementation = "lua",
     },
     signature = {
       enabled = true,
@@ -45,6 +45,7 @@ if ok_blink then
     completion = {
       ghost_text = { enabled = true },
       menu = {
+        auto_show = true,
         border = "rounded",
         draw = {
           columns = { { "kind_icon" }, { "label", "label_description", gap = 1 } },
