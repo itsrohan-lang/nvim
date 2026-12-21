@@ -58,15 +58,4 @@ vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   end,
 })
 
--- Show keybind reminder on startup (deferred to ensure it prints after UI draws)
-vim.api.nvim_create_autocmd("VimEnter", {
-  callback = function()
-    vim.defer_fn(function()
-      vim.api.nvim_echo({
-        { "Welcome! Press ", "Normal" },
-        { "<Space> + ?", "WarningMsg" },
-        { " to view all keybinds.", "Normal" },
-      }, false, {})
-    end, 50)
-  end,
-})
+
